@@ -1,5 +1,3 @@
-import datetime
-from dateutil import relativedelta
 import requests
 import os
 from xml.dom import minidom
@@ -15,34 +13,6 @@ USER_NAME = os.environ['USER_NAME']
 
 QUERY_COUNT = {'user_getter': 0, 'follower_getter': 0, 'graph_repos_stars': 0, 'recursive_loc': 0, 'graph_commits': 0,
                'loc_query': 0}
-
-
-def daily_readme(birthday):
-    """
-    Returns the length of time since I was born
-    e.g. 'XX years, XX months, XX days'
-    """
-    diff = relativedelta.relativedelta(datetime.datetime.today(), birthday)
-    return '{} {}, {} {}, {} {}{}'.format(
-        diff.years, 'year' + format_plural(diff.years),
-        diff.months, 'month' + format_plural(diff.months),
-        diff.days, 'day' + format_plural(diff.days),
-        ' 🎂' if (diff.months == 0 and diff.days == 0) else '')
-
-
-def format_plural(unit):
-    """
-    Returns 's' if the unit is not 1, otherwise returns an empty string.
-
-    Examples:
-    >>> days = 5
-    >>> f"{days} day{format_plural(days)}"
-    '5 days'
-    >>> days = 1
-    >>> f"{days} day{format_plural(days)}"
-    '1 day'
-    """
-    return 's' if unit != 1 else ''
 
 
 def simple_request(func_name, query, variables):
@@ -330,18 +300,16 @@ def find_tspan(svg, element_id):
     raise LookupError('No <tspan id="%s"> in the SVG. The template and today.py are out of sync.' % element_id)
 
 
-def svg_overwrite(filename, age_data, commit_data, star_data, repo_data, contrib_data, follower_data, loc_data):
+def svg_overwrite(filename, commit_data, repo_data, contrib_data, follower_data, loc_data):
     """
-    Parse SVG files and update elements with my age, commits, stars, repositories, and lines written
+    Parse SVG files and update elements with my commits, repositories, followers, and lines written
     Elements are looked up by id, so editing the SVG by hand cannot shift the values around.
     """
     svg = minidom.parse(filename)
     values = {
-        'age_data': age_data,
         'repo_data': repo_data,
         'contrib_data': contrib_data,
         'commit_data': commit_data,
-        'star_data': star_data,
         'follower_data': follower_data,
         'loc_data': loc_data[2],
         'loc_add': loc_data[0] + '++',
@@ -450,21 +418,17 @@ if __name__ == '__main__':
     user_data, user_time = perf_counter(user_getter, USER_NAME)
     OWNER_ID, acc_date = user_data
     formatter('account data', user_time)
-    age_data, age_time = perf_counter(daily_readme, datetime.datetime(1998, 12, 7))
-    formatter('age calculation', age_time)
 
     total_loc, loc_time = perf_counter(loc_query, ['OWNER', 'COLLABORATOR', 'ORGANIZATION_MEMBER'], 7)
     formatter('LOC (cached)', loc_time) if total_loc[-1] else formatter('LOC (no cache)', loc_time)
 
     commit_data, commit_time = perf_counter(commit_counter, 7)
-    star_data, star_time = perf_counter(graph_repos_stars, 'stars', ['OWNER'])
     repo_data, repo_time = perf_counter(graph_repos_stars, 'repos', ['OWNER'])
     contrib_data, contrib_time = perf_counter(graph_repos_stars, 'repos',
                                               ['OWNER', 'COLLABORATOR', 'ORGANIZATION_MEMBER'])
     follower_data, follower_time = perf_counter(follower_getter, USER_NAME)
 
     commit_data = formatter('commit counter', commit_time, commit_data, 1)
-    star_data = formatter('star counter', star_time, star_data, 1)
     repo_data = formatter('my repositories', repo_time, repo_data, 1)
     contrib_data = formatter('contributed repos', contrib_time, contrib_data, 1)
     follower_data = formatter('follower counter', follower_time, follower_data, 1)
@@ -473,22 +437,19 @@ if __name__ == '__main__':
         total_loc[index] = '{:,}'.format(total_loc[index])  # format added, deleted, and total LOC
 
     # Print intermediate values for debugging
-    print(f"Age Data: {age_data}")
     print(f"Commit Data: {commit_data}")
-    print(f"Star Data: {star_data}")
     print(f"Repo Data: {repo_data}")
     print(f"Contrib Data: {contrib_data}")
     print(f"Follower Data: {follower_data}")
     print(f"LOC Data: {total_loc}")
 
-    svg_overwrite('dark_mode.svg', age_data, commit_data, star_data, repo_data, contrib_data, follower_data,
-                  total_loc[:-1])
+    svg_overwrite('dark_mode.svg', commit_data, repo_data, contrib_data, follower_data, total_loc[:-1])
 
     # move cursor to override 'Calculation times:' with 'Total function time:' and the total function time,
     # then move cursor back
     print('\033[F\033[F\033[F\033[F\033[F\033[F\033[F\033[F',
           '{:<21}'.format('Total function time:'), '{:>11}'.format(
-            '%.4f' % (user_time + age_time + loc_time + commit_time + star_time + repo_time + contrib_time)),
+            '%.4f' % (user_time + loc_time + commit_time + repo_time + contrib_time)),
           ' s \033[E\033[E\033[E\033[E\033[E\033[E\033[E\033[E', sep='')
 
     print('Total GitHub GraphQL API calls:', '{:>3}'.format(sum(QUERY_COUNT.values())))
