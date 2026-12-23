@@ -4,10 +4,11 @@ on:
   push:
     branches:
       - main
-    # The job pushes dark_mode.svg + cache/ itself. Ignoring them here (together with
+    # The job pushes the two SVG cards + cache/ itself. Ignoring them here (together with
     # pushing via GITHUB_TOKEN, which never re-triggers workflows) prevents a run loop.
     paths-ignore:
       - 'dark_mode.svg'
+      - 'dark_mode_mobile.svg'
       - 'cache/**'
       - 'README.md'
   schedule:

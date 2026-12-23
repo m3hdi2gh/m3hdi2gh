@@ -443,7 +443,8 @@ if __name__ == '__main__':
     print(f"Follower Data: {follower_data}")
     print(f"LOC Data: {total_loc}")
 
-    svg_overwrite('dark_mode.svg', commit_data, repo_data, contrib_data, follower_data, total_loc[:-1])
+    for svg_file in ('dark_mode.svg', 'dark_mode_mobile.svg'):
+        svg_overwrite(svg_file, commit_data, repo_data, contrib_data, follower_data, total_loc[:-1])
 
     # move cursor to override 'Calculation times:' with 'Total function time:' and the total function time,
     # then move cursor back
