@@ -11,9 +11,15 @@
 </a>
 
 <p align="center">
-  <a href="https://www.linkedin.com/in/m3hdigholami">LinkedIn</a>
+  <a href="https://www.linkedin.com/in/m3hdigholami"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/m3hdi2gh/m3hdi2gh/main/icons/linkedin-dark.svg">
+    <img alt="" src="https://raw.githubusercontent.com/m3hdi2gh/m3hdi2gh/main/icons/linkedin-light.svg" width="22" height="18" align="absmiddle"></picture>LinkedIn</a>
   &nbsp;·&nbsp;
-  <a href="mailto:m3hdigholami@aut.ac.ir">Email</a>
+  <a href="mailto:mehdi.savant@gmail.com"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/m3hdi2gh/m3hdi2gh/main/icons/email-dark.svg">
+    <img alt="" src="https://raw.githubusercontent.com/m3hdi2gh/m3hdi2gh/main/icons/email-light.svg" width="22" height="18" align="absmiddle"></picture>Email</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/m3hdi2gh?tab=repositories">Repositories</a>
+  <a href="https://github.com/m3hdi2gh?tab=repositories"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/m3hdi2gh/m3hdi2gh/main/icons/github-dark.svg">
+    <img alt="" src="https://raw.githubusercontent.com/m3hdi2gh/m3hdi2gh/main/icons/github-light.svg" width="22" height="18" align="absmiddle"></picture>Repositories</a>
 </p>
