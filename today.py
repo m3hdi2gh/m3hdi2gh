@@ -11,7 +11,7 @@ if not os.environ.get('ACCESS_TOKEN') or not os.environ.get('USER_NAME'):
 HEADERS = {'authorization': 'token ' + os.environ['ACCESS_TOKEN']}
 USER_NAME = os.environ['USER_NAME']
 
-QUERY_COUNT = {'user_getter': 0, 'follower_getter': 0, 'graph_repos_stars': 0, 'recursive_loc': 0, 'graph_commits': 0,
+QUERY_COUNT = {'user_getter': 0, 'graph_repos_stars': 0, 'recursive_loc': 0, 'graph_commits': 0,
                'loc_query': 0}
 
 
@@ -300,17 +300,15 @@ def find_tspan(svg, element_id):
     raise LookupError('No <tspan id="%s"> in the SVG. The template and today.py are out of sync.' % element_id)
 
 
-def svg_overwrite(filename, commit_data, repo_data, contrib_data, follower_data, loc_data):
+def svg_overwrite(filename, commit_data, repo_data, loc_data):
     """
-    Parse SVG files and update elements with my commits, repositories, followers, and lines written
+    Parse SVG files and update elements with my commits, repositories, and lines written
     Elements are looked up by id, so editing the SVG by hand cannot shift the values around.
     """
     svg = minidom.parse(filename)
     values = {
         'repo_data': repo_data,
-        'contrib_data': contrib_data,
         'commit_data': commit_data,
-        'follower_data': follower_data,
         'loc_data': loc_data[2],
         'loc_add': loc_data[0] + '++',
         'loc_del': loc_data[1] + '--',
@@ -364,23 +362,6 @@ def user_getter(username):
     return {'id': request.json()['data']['user']['id']}, request.json()['data']['user']['createdAt']
 
 
-def follower_getter(username):
-    """
-    Returns the number of followers of the user
-    """
-    query_count('follower_getter')
-    query = '''
-    query($login: String!){
-        user(login: $login) {
-            followers {
-                totalCount
-            }
-        }
-    }'''
-    request = simple_request(follower_getter.__name__, query, {'login': username})
-    return int(request.json()['data']['user']['followers']['totalCount'])
-
-
 def query_count(funct_id):
     """
     Counts how many times the GitHub GraphQL API is called
@@ -424,14 +405,9 @@ if __name__ == '__main__':
 
     commit_data, commit_time = perf_counter(commit_counter, 7)
     repo_data, repo_time = perf_counter(graph_repos_stars, 'repos', ['OWNER'])
-    contrib_data, contrib_time = perf_counter(graph_repos_stars, 'repos',
-                                              ['OWNER', 'COLLABORATOR', 'ORGANIZATION_MEMBER'])
-    follower_data, follower_time = perf_counter(follower_getter, USER_NAME)
 
     commit_data = formatter('commit counter', commit_time, commit_data, 1)
     repo_data = formatter('my repositories', repo_time, repo_data, 1)
-    contrib_data = formatter('contributed repos', contrib_time, contrib_data, 1)
-    follower_data = formatter('follower counter', follower_time, follower_data, 1)
 
     for index in range(len(total_loc) - 1):
         total_loc[index] = '{:,}'.format(total_loc[index])  # format added, deleted, and total LOC
@@ -439,18 +415,16 @@ if __name__ == '__main__':
     # Print intermediate values for debugging
     print(f"Commit Data: {commit_data}")
     print(f"Repo Data: {repo_data}")
-    print(f"Contrib Data: {contrib_data}")
-    print(f"Follower Data: {follower_data}")
     print(f"LOC Data: {total_loc}")
 
     for svg_file in ('dark_mode.svg', 'dark_mode_mobile.svg'):
-        svg_overwrite(svg_file, commit_data, repo_data, contrib_data, follower_data, total_loc[:-1])
+        svg_overwrite(svg_file, commit_data, repo_data, total_loc[:-1])
 
     # move cursor to override 'Calculation times:' with 'Total function time:' and the total function time,
     # then move cursor back
     print('\033[F\033[F\033[F\033[F\033[F\033[F\033[F\033[F',
           '{:<21}'.format('Total function time:'), '{:>11}'.format(
-            '%.4f' % (user_time + loc_time + commit_time + repo_time + contrib_time)),
+            '%.4f' % (user_time + loc_time + commit_time + repo_time)),
           ' s \033[E\033[E\033[E\033[E\033[E\033[E\033[E\033[E', sep='')
 
     print('Total GitHub GraphQL API calls:', '{:>3}'.format(sum(QUERY_COUNT.values())))
